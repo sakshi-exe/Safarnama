@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">safarnama</string>
+    <string name="title_activity_main">safarnama</string>
+    <string name="package_name">com.safarnama.app</string>
+    <string name="custom_url_scheme">com.safarnama.app</string>
+</resources>
