@@ -1,28 +1,24 @@
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 
-export default function ItineraryTimeline({ itinerary }) {
+export default function ItineraryTimeline({ itinerary = [] }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {itinerary.map((item, i) => (
-        <motion.div
+        <Motion.div
           key={i}
-          initial={{ opacity: 0, x: -30 }}
+          initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: i * 0.15 }}
-          className="bg-white p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg hover:border-blue-100 transition-all duration-300 flex gap-5 items-start"
+          transition={{ delay: i * 0.1 }}
+          className="bg-white p-6 rounded-2xl shadow-soft border border-ivory-stone hover:shadow-card transition-all flex gap-5 items-start"
         >
-          <div className="min-w-[60px] h-[60px] bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-md shadow-blue-500/20">
+          <div className="min-w-[64px] h-[56px] bg-forest rounded-xl flex items-center justify-center text-ivory font-semibold text-xs uppercase tracking-wider">
             {item.day}
           </div>
           <div>
-            <h3 className="font-bold text-lg text-gray-900">
-              {item.title}
-            </h3>
-            <p className="text-gray-500 mt-1 leading-relaxed">
-              {item.desc}
-            </p>
+            <h3 className="font-serif font-semibold text-lg text-charcoal">{item.title}</h3>
+            <p className="text-muted text-sm mt-1 leading-relaxed">{item.desc}</p>
           </div>
-        </motion.div>
+        </Motion.div>
       ))}
     </div>
   );

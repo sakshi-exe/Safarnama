@@ -1,35 +1,41 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion as Motion } from "framer-motion";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { Button, PageShell } from "../components/ui/Primitives";
+import { useSafarnama } from "../context/SafarnamaContext";
 
-function Personalize() {
+const MOODS = [
+  "Adventure",
+  "Relaxation",
+  "Romantic",
+  "Culture & Heritage",
+];
+
+const INTERESTS = [
+  "Local Food",
+  "Mountain Trails",
+  "Architecture",
+  "Photography",
+  "Artisan Markets",
+  "Coastal Retreats",
+];
+
+export default function Personalize() {
   const navigate = useNavigate();
+  const { user, updatePreferences } = useSafarnama();
 
   const [formData, setFormData] = useState({
-    name: "",
-    age: "",
-    city: "",
-    gender: "",
-    mood: "",
-    budget: "",
-    weather: "",
-    interests: [],
+    name: user.name || "",
+    age: user.age || "",
+    city: user.city || "",
+    mood: user.mood || "Culture & Heritage",
+    budget: user.budget || "Balanced",
+    weatherPref: user.weatherPref || "Crisp & Mild",
+    interests: user.interests || ["Local Food", "Photography"],
   });
-
-  const moods = [
-    { label: "Adventure", icon: "🏔" },
-    { label: "Relax", icon: "🌴" },
-    { label: "Romantic", icon: "❤️" },
-    { label: "Spiritual", icon: "🛕" },
-  ];
-
-  const interestsList = [
-    "🍕 Food",
-    "🥾 Trekking",
-    "🎶 Nightlife",
-    "📸 Photography",
-    "🛍 Shopping",
-    "🏖 Beaches",
-  ];
 
   const toggleInterest = (interest) => {
     setFormData((prev) => ({
@@ -40,168 +46,169 @@ function Personalize() {
     }));
   };
 
-  const bg =
-    "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=2070&auto=format&fit=crop";
+  const handleContinue = (e) => {
+    e.preventDefault();
+    updatePreferences(formData);
+    navigate("/home");
+  };
 
   return (
-    <div
-      className="min-h-screen bg-cover bg-center flex items-center justify-center relative p-6"
-      style={{ backgroundImage: `url(${bg})` }}
-    >
-      {/* overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-indigo-900/50"></div>
+    <PageShell>
+      <Navbar />
 
-      {/* card */}
-      <div className="relative backdrop-blur-2xl bg-white/8 border border-white/15
-      shadow-2xl p-10 rounded-3xl w-[540px] text-white animate-fade">
-
-        {/* Step Progress */}
-        <div className="mb-6">
-          <div className="flex justify-between text-xs text-white/50 mb-2 uppercase tracking-wider">
-            <span>Step 1</span>
-            <span>Step 3</span>
-          </div>
-          <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-400 to-indigo-400 h-1.5 rounded-full w-1/3 transition-all duration-500"></div>
-          </div>
-        </div>
-
-        <h2 className="text-3xl font-bold mb-2 text-center">
-          Personalize Your Journey ✈️
-        </h2>
-
-        <p className="text-center text-white/50 mb-8 text-sm">
-          Tell Safarnama your preferences and we'll craft your perfect trip
-        </p>
-
-        {/* BASIC INFO */}
-        <div className="grid grid-cols-2 gap-3 mb-5">
-          <input
-            placeholder="Name"
-            className="p-3 rounded-xl bg-white/10 border border-white/15
-            focus:ring-2 focus:ring-indigo-400 focus:bg-white/15 outline-none placeholder-white/40 transition-all duration-300"
-            onChange={(e) =>
-              setFormData({ ...formData, name: e.target.value })
-            }
-          />
-          <input
-            placeholder="Age"
-            type="number"
-            className="p-3 rounded-xl bg-white/10 border border-white/15
-            focus:ring-2 focus:ring-indigo-400 focus:bg-white/15 outline-none placeholder-white/40 transition-all duration-300"
-            onChange={(e) =>
-              setFormData({ ...formData, age: e.target.value })
-            }
-          />
-          <input
-            placeholder="City"
-            className="p-3 rounded-xl bg-white/10 border border-white/15 col-span-2
-            focus:ring-2 focus:ring-indigo-400 focus:bg-white/15 outline-none placeholder-white/40 transition-all duration-300"
-            onChange={(e) =>
-              setFormData({ ...formData, city: e.target.value })
-            }
-          />
-        </div>
-
-        {/* GENDER */}
-        <select
-          className="w-full p-3 mb-5 rounded-xl bg-white/10 border border-white/15
-          focus:ring-2 focus:ring-indigo-400 outline-none text-white/80 transition-all duration-300"
-          onChange={(e) =>
-            setFormData({ ...formData, gender: e.target.value })
-          }
+      <main className="flex-1 pt-28 pb-20 px-5">
+        <Motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-2xl mx-auto bg-white rounded-3xl border border-ivory-stone shadow-editorial p-7 sm:p-10"
         >
-          <option value="" className="text-gray-900">Select Gender</option>
-          <option className="text-gray-900">Male</option>
-          <option className="text-gray-900">Female</option>
-          <option className="text-gray-900">Other</option>
-        </select>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-sunset mb-2">
+            <Sparkles className="w-3.5 h-3.5" /> Traveler Profile Setup
+          </span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal">
+            Personalize your Safarnama
+          </h1>
+          <p className="text-sm text-muted mt-1.5 mb-8">
+            Share a few preferences so recommendations and itineraries feel tailored from day one.
+          </p>
 
-        {/* MOOD */}
-        <h3 className="mb-3 font-medium text-sm uppercase tracking-wider text-white/60">Your Travel Mood</h3>
+          <form onSubmit={handleContinue} className="space-y-6">
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Name
+                </label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Your name"
+                  className="w-full px-4 py-3 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none focus:border-forest"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Age
+                </label>
+                <input
+                  type="number"
+                  value={formData.age}
+                  onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+                  placeholder="28"
+                  className="w-full px-4 py-3 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none focus:border-forest"
+                />
+              </div>
+            </div>
 
-        <div className="grid grid-cols-2 gap-3 mb-5">
-          {moods.map((mood) => (
-            <button
-              key={mood.label}
-              onClick={() =>
-                setFormData({ ...formData, mood: mood.label })
-              }
-              className={`p-3.5 rounded-xl border transition-all duration-300 flex items-center justify-center gap-2 text-sm font-medium
-              ${
-                formData.mood === mood.label
-                  ? "bg-white text-black scale-105 shadow-lg shadow-white/20 border-transparent"
-                  : "border-white/15 hover:bg-white/15 hover:border-white/30"
-              }`}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                Home City
+              </label>
+              <input
+                type="text"
+                value={formData.city}
+                onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                placeholder="Where you usually depart from"
+                className="w-full px-4 py-3 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none focus:border-forest"
+              />
+            </div>
+
+            {/* Mood */}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
+                Preferred Travel Mood
+              </label>
+              <div className="grid grid-cols-2 gap-2.5">
+                {MOODS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, mood: m })}
+                    className={`px-4 py-3 rounded-xl border text-sm font-medium text-left flex items-center justify-between transition ${
+                      formData.mood === m
+                        ? "bg-forest text-ivory border-forest"
+                        : "bg-ivory/60 border-ivory-stone text-charcoal hover:bg-white"
+                    }`}
+                  >
+                    <span>{m}</span>
+                    {formData.mood === m && <Check className="w-4 h-4 text-sage" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Interests */}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
+                Travel Interests
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {INTERESTS.map((interest) => {
+                  const active = formData.interests.includes(interest);
+                  return (
+                    <button
+                      key={interest}
+                      type="button"
+                      onClick={() => toggleInterest(interest)}
+                      className={`px-4 py-2 rounded-full border text-xs font-semibold transition ${
+                        active
+                          ? "bg-sunset text-white border-sunset"
+                          : "bg-ivory border-ivory-stone text-charcoal hover:border-forest/40"
+                      }`}
+                    >
+                      {interest}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Budget & Weather */}
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Typical Budget
+                </label>
+                <select
+                  value={formData.budget}
+                  onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                  className="w-full px-4 py-3 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none"
+                >
+                  <option value="Budget">Budget Friendly</option>
+                  <option value="Balanced">Balanced Comfort</option>
+                  <option value="Luxury">Luxury & Boutique</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Climate Preference
+                </label>
+                <select
+                  value={formData.weatherPref}
+                  onChange={(e) => setFormData({ ...formData, weatherPref: e.target.value })}
+                  className="w-full px-4 py-3 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none"
+                >
+                  <option>Crisp & Mild</option>
+                  <option>Warm & Coastal</option>
+                  <option>Alpine & Snowy</option>
+                  <option>Tropical Lush</option>
+                </select>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              iconRight={<ArrowRight className="w-4 h-4" />}
             >
-              <span className="text-lg">{mood.icon}</span>
-              <span>{mood.label}</span>
-            </button>
-          ))}
-        </div>
+              Save & Enter Safarnama
+            </Button>
+          </form>
+        </Motion.div>
+      </main>
 
-        {/* INTERESTS */}
-        <h3 className="mb-3 font-medium text-sm uppercase tracking-wider text-white/60">Your Interests</h3>
-
-        <div className="flex flex-wrap gap-2 mb-5">
-          {interestsList.map((interest) => (
-            <button
-              key={interest}
-              onClick={() => toggleInterest(interest)}
-              className={`px-4 py-2 rounded-full border text-sm transition-all duration-300
-              ${
-                formData.interests.includes(interest)
-                  ? "bg-white text-black shadow-md border-transparent"
-                  : "border-white/20 hover:bg-white/15"
-              }`}
-            >
-              {interest}
-            </button>
-          ))}
-        </div>
-
-        {/* BUDGET */}
-        <select
-          className="w-full p-3 mb-3 rounded-xl bg-white/10 border border-white/15
-          focus:ring-2 focus:ring-indigo-400 outline-none text-white/80 transition-all duration-300"
-          onChange={(e) =>
-            setFormData({ ...formData, budget: e.target.value })
-          }
-        >
-          <option value="" className="text-gray-900">Budget</option>
-          <option className="text-gray-900">Low</option>
-          <option className="text-gray-900">Medium</option>
-          <option className="text-gray-900">Luxury</option>
-        </select>
-
-        {/* WEATHER */}
-        <select
-          className="w-full p-3 mb-8 rounded-xl bg-white/10 border border-white/15
-          focus:ring-2 focus:ring-indigo-400 outline-none text-white/80 transition-all duration-300"
-          onChange={(e) =>
-            setFormData({ ...formData, weather: e.target.value })
-          }
-        >
-          <option value="" className="text-gray-900">Preferred Weather</option>
-          <option className="text-gray-900">Cold ❄️</option>
-          <option className="text-gray-900">Warm ☀️</option>
-          <option className="text-gray-900">Snow ⛄</option>
-          <option className="text-gray-900">Beach 🌊</option>
-        </select>
-
-        {/* BUTTON */}
-        <button
-          onClick={() => navigate("/home")}
-          className="w-full py-3.5 rounded-xl font-semibold text-black
-          bg-gradient-to-r from-white to-gray-100
-          hover:scale-[1.02] hover:shadow-xl hover:shadow-white/20 transition-all duration-300"
-        >
-          Continue →
-        </button>
-
-      </div>
-    </div>
+      <Footer />
+    </PageShell>
   );
 }
-
-export default Personalize;

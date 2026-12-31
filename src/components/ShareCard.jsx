@@ -1,36 +1,69 @@
+import { useRef } from "react";
 import { toPng } from "html-to-image";
 import { saveAs } from "file-saver";
-import { useRef } from "react";
+import { Download, Sparkles } from "lucide-react";
+import { BrandLogo, Button } from "./ui/Primitives";
 
-export default function ShareCard({ destination }) {
-  const ref = useRef();
+export default function ShareCard({ destination, days, mood, story }) {
+  const ref = useRef(null);
 
   const downloadCard = async () => {
-    const dataUrl = await toPng(ref.current);
-    saveAs(dataUrl, "safarnama-trip.png");
+    if (!ref.current) return;
+    const dataUrl = await toPng(ref.current, { pixelRatio: 2 });
+    saveAs(dataUrl, `safarnama-${(destination || "trip").toLowerCase()}.png`);
   };
 
   return (
-    <div>
+    <div className="space-y-4">
       <div
         ref={ref}
-        className="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-8 rounded-2xl text-white shadow-lg"
+        className="relative rounded-3xl overflow-hidden bg-forest text-ivory p-8 sm:p-10 shadow-editorial border border-white/15"
       >
-        <div className="text-sm opacity-70 mb-2">Safarnama ✈️</div>
-        <h2 className="text-2xl font-bold">
-          My {destination} Trip
-        </h2>
-        <p className="mt-2 opacity-80">
-          Planned with AI — An unforgettable journey awaits ✨
-        </p>
+        <div
+          className="absolute inset-0 opacity-25 bg-cover bg-center"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?q=80&w=1200&auto=format&fit=crop')",
+          }}
+        />
+        <div className="relative z-10">
+          <div className="flex items-center justify-between mb-10">
+            <BrandLogo light size="sm" />
+            <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider">
+              AI Travel Journal
+            </span>
+          </div>
+
+          <h2 className="font-serif text-4xl font-bold leading-tight">
+            {destination || "Your Journey"}
+          </h2>
+          <p className="text-ivory/85 text-sm mt-3 max-w-md leading-relaxed">
+            {story ||
+              "Curated morning, afternoon, and twilight explorations crafted with Safarnama."}
+          </p>
+
+          <div className="flex flex-wrap gap-2 mt-6">
+            {days && (
+              <span className="px-3.5 py-1 rounded-full bg-sunset text-white text-xs font-semibold">
+                {days} Days
+              </span>
+            )}
+            {mood && (
+              <span className="px-3.5 py-1 rounded-full bg-white/15 text-ivory text-xs font-semibold inline-flex items-center gap-1">
+                <Sparkles className="w-3 h-3" /> {mood}
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
-      <button
+      <Button
+        variant="primary"
         onClick={downloadCard}
-        className="mt-4 bg-white text-gray-900 border border-gray-200 px-6 py-2.5 rounded-xl font-medium text-sm hover:shadow-md hover:border-gray-300 transition-all duration-300"
+        iconRight={<Download className="w-4 h-4" />}
       >
-        📥 Download Trip Card
-      </button>
+        Download Postcard PNG
+      </Button>
     </div>
   );
 }

@@ -1,18 +1,21 @@
 export default function TripStory({ destination }) {
   const stories = {
-    Goa: "Sunsets, beaches and salty air. Goa is where every moment feels like freedom — where the ocean whispers tales of adventure and the golden horizon paints your memories in warmth. 🌅",
-    Paris: "Paris whispers romance in every cobblestone street, every candlelit cafe, and every sunset that gilds the Seine. It's not just a city — it's a feeling that stays with you forever. 🗼",
-    Bali: "Bali blends spirituality, nature, and adventure into a magical escape. From terraced rice fields to volcanic sunrises, every moment here is a meditation on beauty. 🌴",
-    Dubai: "Dubai dazzles with its futuristic skyline and endless luxury. From desert safaris under starlit skies to soaring above the clouds at the Burj Khalifa — it's a city of dreams. ✨",
-    Manali: "Manali enchants with snow-capped peaks, pine forests, and the crisp mountain air. Every trail leads to a breathtaking view that takes your worries away. 🏔"
+    Goa: "Sunsets, laterite lanes, and warm Arabian Sea breezes. Goa slows time down until every beach café and palm-lined road feels like a postcard.",
+    Paris: "Paris unfolds in morning espresso at corner zinc bars, quiet bookshops along the Seine, and limestone facades glowing in late-afternoon sun.",
+    Bali: "Bali balances volcanic ridges and sacred water temples with emerald rice terraces and unhurried coastal evenings.",
+    Dubai: "Dubai pairs architectural ambition with wind-tower alleys by the creek, cardamom coffee, and amber desert horizons.",
+    Manali: "Manali greets you with deodar cedar forests, glacial river mist, and sunlit alpine passes high above the Kullu Valley.",
+    Kyoto: "Kyoto lingers in mossy zen gardens, vermilion mountain shrines at dawn, and lantern-lit wooden teahouses.",
+    Jaipur: "Jaipur radiates sandstone warmth—from hilltop Rajput fortresses at sunrise to bustling spice and textile bazaars.",
   };
 
-  const story = stories[destination] ||
-    "This journey is about discovering new places and creating unforgettable memories. Every destination holds a story waiting to be lived — and this one is yours. ✨";
+  const story =
+    stories[destination] ||
+    `${destination || "This journey"} invites you to step off the rushed path—savoring local kitchens, quiet morning light, and landscapes worth remembering.`;
 
   return (
-    <div className="prose">
-      <p className="text-gray-600 leading-relaxed text-lg italic">"{story}"</p>
-    </div>
+    <blockquote className="bg-ivory-warm border-l-4 border-sunset rounded-r-2xl p-6 text-charcoal/90">
+      <p className="font-serif italic text-lg leading-relaxed">“{story}”</p>
+    </blockquote>
   );
 }

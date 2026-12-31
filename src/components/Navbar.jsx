@@ -1,78 +1,205 @@
-import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import { Menu, X, Compass, User, Sparkles, LogOut } from "lucide-react";
+import { BrandLogo, Button } from "./ui/Primitives";
+import { useSafarnama } from "../context/SafarnamaContext";
 
-function Navbar() {
+export default function Navbar({ transparentOnTop = false }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logoutUser } = useSafarnama();
+
+  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const links = [
-    { to: "/home", label: "Home", icon: "🏠" },
-    { to: "/planner", label: "Plan Trip", icon: "🗺" },
-    { to: "/ai-planner", label: "AI Planner", icon: "🤖" },
-    { to: "/explore", label: "Explore", icon: "🌍" },
-    { to: "/profile", label: "Profile", icon: "👤" }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const isTransparent = transparentOnTop && !scrolled && !mobileOpen;
+
+  const navLinks = [
+    { to: "/", label: "Home" },
+    { to: "/explore", label: "Explore Destinations" },
+    { to: "/planner", label: "AI Trip Planner" },
+    { to: "/my-trips", label: "My Trips" },
+    { to: "/about", label: "About" },
   ];
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => {
+    if (path === "/" && (location.pathname === "/" || location.pathname === "/home")) {
+      return true;
+    }
+    return location.pathname === path;
+  };
 
   return (
-    <nav className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50 shadow-sm">
-      <div className="max-w-6xl mx-auto flex justify-between items-center px-6 py-3">
-
-        <Link to="/home" className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent tracking-wide">
-          Safarnama ✈️
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        isTransparent
+          ? "bg-gradient-to-b from-black/55 to-transparent border-b border-white/10"
+          : "bg-ivory/95 backdrop-blur-md border-b border-ivory-stone shadow-soft"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[74px] flex items-center justify-between gap-4">
+        {/* Brand */}
+        <Link to="/" aria-label="Safarnama Home" className="shrink-0">
+          <BrandLogo light={isTransparent} />
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex gap-1">
-          {links.map((link) => (
+        {/* Desktop Links */}
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+          {navLinks.map((link) => {
+            const active = isActive(link.to);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                  isTransparent
+                    ? active
+                      ? "text-white bg-white/15"
+                      : "text-white/85 hover:text-white hover:bg-white/10"
+                    : active
+                    ? "text-forest bg-forest-tint font-semibold"
+                    : "text-charcoal/75 hover:text-forest hover:bg-ivory-warm"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Desktop Actions */}
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {user.isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/profile"
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium transition border ${
+                  isTransparent
+                    ? "border-white/25 text-white hover:bg-white/10"
+                    : "border-ivory-stone bg-white text-charcoal hover:border-forest/30"
+                }`}
+              >
+                <span className="w-6 h-6 rounded-full bg-forest text-ivory text-xs font-bold flex items-center justify-center">
+                  {user.name?.[0]?.toUpperCase() || "S"}
+                </span>
+                <span className="max-w-[100px] truncate">{user.name?.split(" ")[0]}</span>
+              </Link>
+              <button
+                onClick={logoutUser}
+                title="Sign out"
+                aria-label="Sign out"
+                className={`p-2 rounded-full transition ${
+                  isTransparent
+                    ? "text-white/80 hover:bg-white/10"
+                    : "text-muted hover:text-charcoal hover:bg-ivory-warm"
+                }`}
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
             <Link
-              key={link.to}
-              to={link.to}
-              className={`text-sm font-medium px-4 py-2 rounded-xl transition-all duration-200 ${
-                isActive(link.to)
-                  ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md shadow-blue-500/25"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              to="/login"
+              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+                isTransparent
+                  ? "text-white/90 hover:text-white hover:bg-white/10"
+                  : "text-charcoal hover:text-forest hover:bg-ivory-warm"
               }`}
             >
-              <span className="mr-1">{link.icon}</span>
-              {link.label}
+              Login / Sign Up
             </Link>
-          ))}
+          )}
+
+          <Button
+            size="sm"
+            variant={isTransparent ? "accent" : "primary"}
+            onClick={() => navigate("/planner")}
+            iconRight={<Sparkles className="w-3.5 h-3.5" />}
+          >
+            Plan Your Trip
+          </Button>
         </div>
 
-        {/* Mobile Toggle */}
+        {/* Mobile Menu Trigger */}
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden text-2xl p-2 hover:bg-gray-100 rounded-xl transition"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label="Toggle navigation menu"
+          className={`lg:hidden p-2.5 rounded-xl transition ${
+            isTransparent
+              ? "text-white hover:bg-white/15"
+              : "text-charcoal hover:bg-ivory-warm"
+          }`}
         >
-          {mobileOpen ? "✕" : "☰"}
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
-
       </div>
 
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-gray-100 bg-white/95 backdrop-blur-xl animate-slideUp">
-          {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              onClick={() => setMobileOpen(false)}
-              className={`block px-6 py-3 text-sm font-medium transition ${
-                isActive(link.to)
-                  ? "bg-blue-50 text-blue-600 border-l-4 border-blue-500"
-                  : "text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              <span className="mr-2">{link.icon}</span>
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      )}
-    </nav>
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="lg:hidden bg-ivory border-b border-ivory-stone overflow-hidden shadow-editorial">
+            <div className="px-5 py-5 space-y-1.5">
+              {navLinks.map((link) => {
+                const active = isActive(link.to);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition ${
+                      active
+                        ? "bg-forest-tint text-forest font-semibold"
+                        : "text-charcoal hover:bg-ivory-warm"
+                    }`}
+                  >
+                    {link.label}
+                    {active && <span className="w-2 h-2 rounded-full bg-sunset" />}
+                  </Link>
+                );
+              })}
+
+              <div className="pt-3 mt-3 border-t border-ivory-stone flex flex-col gap-2.5">
+                {user.isAuthenticated ? (
+                  <Link
+                    to="/profile"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white border border-ivory-stone text-sm font-medium text-charcoal"
+                  >
+                    <User className="w-4 h-4 text-forest" />
+                    My Profile ({user.name})
+                  </Link>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center px-4 py-3 rounded-xl bg-white border border-ivory-stone text-sm font-semibold text-charcoal"
+                  >
+                    Login / Sign Up
+                  </Link>
+                )}
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    navigate("/planner");
+                  }}
+                  iconRight={<Compass className="w-4 h-4" />}
+                >
+                  Plan Your Trip
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }
-
-export default Navbar;

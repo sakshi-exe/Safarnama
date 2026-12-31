@@ -1,62 +1,83 @@
 import { Shirt } from "lucide-react";
 
-function OutfitSuggestions({ mood }) {
-
-const outfits = {
-Adventure: [
-{ name: "Hiking Outfit", img: "https://images.unsplash.com/photo-1520975922284-7b5a0a94c2d0" },
-{ name: "Sporty Travel Wear", img: "https://images.unsplash.com/photo-1514996937319-344454492b37" }
-],
-
-Relax: [
-{ name: "Beach Casual", img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c" },
-{ name: "Resort Outfit", img: "https://images.unsplash.com/photo-1520974735194-92f2c4b8d3c0" }
-],
-
-Romantic: [
-{ name: "Elegant Dinner Outfit", img: "https://images.unsplash.com/photo-1520975916090-3105956dac38" },
-{ name: "Stylish Date Outfit", img: "https://images.unsplash.com/photo-1509631179647-0177331693ae" }
-],
-
-Spiritual: [
-{ name: "Comfortable Ethnic Wear", img: "https://images.unsplash.com/photo-1530845644184-14b6e3d8b7e1" },
-{ name: "Simple Cotton Outfit", img: "https://images.unsplash.com/photo-1520975627978-4c3c3f9cbd32" }
-]
+const OUTFITS_BY_MOOD = {
+  Adventure: [
+    {
+      name: "Layered Trail & Ridge Kit",
+      note: "Breathable base + windproof shell",
+      img: "https://images.unsplash.com/photo-1551632811-561732d1e306?q=80&w=600&auto=format&fit=crop",
+    },
+    {
+      name: "All-Day Explorer Sneakers",
+      note: "Grippy soles & lightweight pack",
+      img: "https://images.unsplash.com/photo-1514996937319-344454492b37?q=80&w=600&auto=format&fit=crop",
+    },
+  ],
+  Relaxation: [
+    {
+      name: "Coastal Linen Resort Wear",
+      note: "Airy cotton-linen for warm afternoons",
+      img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?q=80&w=600&auto=format&fit=crop",
+    },
+    {
+      name: "Sunset Terrace Attire",
+      note: "Relaxed silhouette & woven sandals",
+      img: "https://images.unsplash.com/photo-1520974735194-92f2c4b8d3c0?q=80&w=600&auto=format&fit=crop",
+    },
+  ],
+  Romantic: [
+    {
+      name: "Evening Bistro Elegance",
+      note: "Tailored light jacket & classic watch",
+      img: "https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=600&auto=format&fit=crop",
+    },
+    {
+      name: "Golden Hour Stroll",
+      note: "Warm earth tones & soft fabrics",
+      img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=600&auto=format&fit=crop",
+    },
+  ],
 };
 
-const items = outfits[mood] || outfits["Adventure"];
+export default function OutfitSuggestions({ mood = "Adventure", tempC = 24 }) {
+  const key = mood?.toLowerCase().includes("relax")
+    ? "Relaxation"
+    : mood?.toLowerCase().includes("roman")
+    ? "Romantic"
+    : "Adventure";
 
-return (
+  const items = OUTFITS_BY_MOOD[key];
 
-<div className="rounded-2xl backdrop-blur-xl bg-pink-500/10 border border-pink-300/30 p-6 shadow-xl">
+  return (
+    <div className="bg-white rounded-2xl border border-ivory-stone p-6 shadow-soft">
+      <div className="flex items-center justify-between mb-4">
+        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-forest">
+          <Shirt className="w-4 h-4 text-sunset" /> Style & Outfit Notes
+        </span>
+        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-ivory-warm text-charcoal">
+          {tempC}°C Guide
+        </span>
+      </div>
 
-<h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-<Shirt className="text-pink-400"/>
-Outfit Inspiration
-</h2>
-
-<div className="grid grid-cols-2 gap-4">
-
-{items.map((item,i)=>(
-<div key={i} className="rounded-xl overflow-hidden">
-
-<img
-src={item.img}
-className="h-28 w-full object-cover"
-/>
-
-<p className="text-sm mt-2 text-white/80">
-{item.name}
-</p>
-
-</div>
-))}
-
-</div>
-
-</div>
-
-);
+      <div className="grid grid-cols-2 gap-3.5">
+        {items.map((item) => (
+          <div
+            key={item.name}
+            className="rounded-xl overflow-hidden border border-ivory-stone bg-ivory/50"
+          >
+            <img
+              src={item.img}
+              alt={item.name}
+              loading="lazy"
+              className="h-28 w-full object-cover"
+            />
+            <div className="p-3">
+              <p className="text-xs font-semibold text-charcoal leading-snug">{item.name}</p>
+              <p className="text-[11px] text-muted mt-0.5">{item.note}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
-
-export default OutfitSuggestions;

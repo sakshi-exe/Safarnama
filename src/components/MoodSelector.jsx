@@ -1,37 +1,34 @@
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 
 const moods = [
-  { name: "Chill", icon: "😎" },
-  { name: "Adventure", icon: "🏔" },
-  { name: "Romantic", icon: "❤️" },
-  { name: "Party", icon: "🎉" },
-  { name: "Food", icon: "🍕" }
+  { name: "Chill", label: "Slow & Coastal" },
+  { name: "Adventure", label: "Alpine & Active" },
+  { name: "Romantic", label: "Intimate & Scenic" },
+  { name: "Party", label: "Vibrant Nights" },
+  { name: "Food", label: "Culinary Trails" },
 ];
 
-function MoodSelector({ selectedMood, setSelectedMood }) {
+export default function MoodSelector({ selectedMood, setSelectedMood }) {
   return (
-    <div className="mt-6">
-      <div className="flex flex-wrap gap-3">
-        {moods.map((mood) => (
-          <motion.button
+    <div className="mt-4 flex flex-wrap gap-2.5">
+      {moods.map((mood) => {
+        const active = selectedMood === mood.name;
+        return (
+          <Motion.button
             key={mood.name}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => setSelectedMood(mood.name)}
-            className={`px-5 py-2.5 rounded-full border text-sm font-medium transition-all duration-300 flex items-center gap-2
-            ${
-              selectedMood === mood.name
-                ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-transparent shadow-md shadow-blue-500/25"
-                : "bg-white text-gray-700 border-gray-200 hover:border-blue-300 hover:shadow-sm"
+            className={`px-5 py-2.5 rounded-full border text-sm font-medium transition ${
+              active
+                ? "bg-forest text-ivory border-forest shadow-soft"
+                : "bg-white text-charcoal border-ivory-stone hover:border-forest/40"
             }`}
           >
-            <span>{mood.icon}</span>
-            {mood.name}
-          </motion.button>
-        ))}
-      </div>
+            {mood.label}
+          </Motion.button>
+        );
+      })}
     </div>
   );
 }
-
-export default MoodSelector;

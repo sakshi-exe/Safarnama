@@ -1,74 +1,182 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Bookmark, Compass, MapPin, Pencil, Check, Sparkles, LogOut } from "lucide-react";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { Button, PageShell } from "../components/ui/Primitives";
+import { useSafarnama } from "../context/SafarnamaContext";
 
-function Profile() {
+export default function Profile() {
   const navigate = useNavigate();
+  const { user, savedTrips, savedDestinations, updatePreferences, logoutUser } = useSafarnama();
+
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(user.name || "");
+  const [city, setCity] = useState(user.city || "");
+  const [mood, setMood] = useState(user.mood || "Culture & Heritage");
+
+  const handleSave = () => {
+    updatePreferences({ name, city, mood });
+    setEditing(false);
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-
+    <PageShell>
       <Navbar />
 
-      <div className="max-w-2xl mx-auto px-6 py-10">
-
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">My Profile 👤</h1>
-
-        <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
-
-          {/* Avatar + Name */}
-          <div className="flex items-center gap-6 mb-8">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-blue-500/25">
-              S
-            </div>
+      <main className="flex-1 pt-28 pb-20">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">Traveler</h2>
-              <p className="text-gray-400 text-sm">Exploring the world, one trip at a time ✈️</p>
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sunset">
+                Traveler Account
+              </span>
+              <h1 className="font-serif text-4xl font-bold text-charcoal mt-1">My Profile</h1>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => (editing ? handleSave() : setEditing(true))}
+                iconRight={editing ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+              >
+                {editing ? "Save Changes" : "Edit Profile"}
+              </Button>
+              {user.isAuthenticated && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    logoutUser();
+                    navigate("/");
+                  }}
+                  className="px-4 py-2 rounded-full border border-ivory-stone text-xs font-semibold text-muted hover:text-charcoal inline-flex items-center gap-1.5 transition"
+                >
+                  <LogOut className="w-3.5 h-3.5" /> Sign Out
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-blue-600">0</div>
-              <div className="text-xs text-gray-500 mt-1">Trips</div>
+          <div className="bg-white rounded-3xl border border-ivory-stone shadow-card p-7 sm:p-10 space-y-8">
+            {/* Avatar & Bio */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+              <div className="w-20 h-20 rounded-2xl bg-forest text-ivory font-serif text-3xl font-bold flex items-center justify-center shadow-soft shrink-0">
+                {user.name?.[0]?.toUpperCase() || "S"}
+              </div>
+
+              {editing ? (
+                <div className="flex-1 grid sm:grid-cols-3 gap-3">
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Full Name"
+                    className="px-3.5 py-2.5 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none"
+                  />
+                  <input
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Home City"
+                    className="px-3.5 py-2.5 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none"
+                  />
+                  <input
+                    value={mood}
+                    onChange={(e) => setMood(e.target.value)}
+                    placeholder="Travel Style"
+                    className="px-3.5 py-2.5 rounded-xl bg-ivory border border-ivory-stone text-sm font-medium outline-none"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <h2 className="font-serif text-2xl font-bold text-charcoal">{user.name}</h2>
+                  <p className="text-sm text-muted flex flex-wrap items-center gap-3 mt-1">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-forest" /> {user.city || "Mumbai"}
+                    </span>
+                    <span>•</span>
+                    <span>{user.email}</span>
+                  </p>
+                </div>
+              )}
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-purple-600">🏔</div>
-              <div className="text-xs text-gray-500 mt-1">Adventure</div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-4">
+              <div className="bg-ivory rounded-2xl border border-ivory-stone p-5 text-center">
+                <p className="font-serif text-3xl font-bold text-forest">{savedTrips.length}</p>
+                <p className="text-xs text-muted mt-1">Saved Trips</p>
+              </div>
+              <div className="bg-ivory rounded-2xl border border-ivory-stone p-5 text-center">
+                <p className="font-serif text-3xl font-bold text-sunset">
+                  {savedDestinations.length}
+                </p>
+                <p className="text-xs text-muted mt-1">Bookmarks</p>
+              </div>
+              <div className="bg-ivory rounded-2xl border border-ivory-stone p-5 text-center">
+                <p className="font-serif text-3xl font-bold text-charcoal">
+                  {user.joinedYear || 2026}
+                </p>
+                <p className="text-xs text-muted mt-1">Member Since</p>
+              </div>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-green-600">2026</div>
-              <div className="text-xs text-gray-500 mt-1">Joined</div>
+
+            {/* Preferences */}
+            <div className="bg-ivory/60 rounded-2xl border border-ivory-stone divide-y divide-ivory-stone">
+              <div className="flex justify-between items-center px-5 py-4 text-sm">
+                <span className="text-muted">Preferred Style</span>
+                <span className="font-semibold text-charcoal">{user.mood}</span>
+              </div>
+              <div className="flex justify-between items-center px-5 py-4 text-sm">
+                <span className="text-muted">Budget Tier</span>
+                <span className="font-semibold text-charcoal">{user.budget}</span>
+              </div>
+              <div className="flex justify-between items-center px-5 py-4 text-sm">
+                <span className="text-muted">Climate Preference</span>
+                <span className="font-semibold text-charcoal">{user.weatherPref}</span>
+              </div>
+              <div className="flex flex-wrap justify-between items-center gap-3 px-5 py-4 text-sm">
+                <span className="text-muted">Interests</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(user.interests || []).map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1 rounded-full bg-forest-tint text-forest text-xs font-semibold"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button
+                variant="primary"
+                onClick={() => navigate("/my-trips")}
+                iconRight={<Bookmark className="w-4 h-4" />}
+              >
+                Open My Trips
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => navigate("/personalize")}
+                iconRight={<Compass className="w-4 h-4" />}
+              >
+                Update Preferences
+              </Button>
+              <Button
+                variant="accent"
+                onClick={() => navigate("/planner")}
+                iconRight={<Sparkles className="w-4 h-4" />}
+              >
+                Plan New Trip
+              </Button>
             </div>
           </div>
-
-          {/* Details */}
-          <div className="space-y-0 bg-gray-50 rounded-xl overflow-hidden">
-            <div className="flex justify-between items-center py-4 px-5 border-b border-gray-100">
-              <span className="text-gray-500 text-sm">Trips Planned</span>
-              <span className="font-semibold text-gray-900">0</span>
-            </div>
-            <div className="flex justify-between items-center py-4 px-5 border-b border-gray-100">
-              <span className="text-gray-500 text-sm">Favorite Mood</span>
-              <span className="font-semibold text-gray-900">Adventure</span>
-            </div>
-            <div className="flex justify-between items-center py-4 px-5">
-              <span className="text-gray-500 text-sm">Member Since</span>
-              <span className="font-semibold text-gray-900">2026</span>
-            </div>
-          </div>
-
-          <button
-            onClick={() => navigate("/home")}
-            className="mt-8 w-full bg-gradient-to-r from-gray-900 to-gray-800 text-white py-3 rounded-xl font-medium hover:shadow-lg hover:scale-[1.01] transition-all duration-300"
-          >
-            ← Back to Home
-          </button>
-
         </div>
-      </div>
-    </div>
+      </main>
+
+      <Footer />
+    </PageShell>
   );
 }
-
-export default Profile;

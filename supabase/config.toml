@@ -1,0 +1,16 @@
+project_id = "bbtchepngcrcvjzydfeo"
+
+[functions.weather]
+verify_jwt = false
+
+[functions.generate-trip]
+verify_jwt = false
+
+[functions.travel-chat]
+verify_jwt = false
+
+[functions.save-trip]
+verify_jwt = false
+
+[functions.manage-profile]
+verify_jwt = false
